@@ -38,12 +38,12 @@ Nenhuma alteração foi feita nos arquivos originais de `src/scene_graph`.
 
 O módulo usa `_build_scene(pipeline)` de `CenaBase` para criar o mesmo grafo com pipelines diferentes: um pipeline de profundidade na luz e um pipeline principal com textura PCF na câmera.
 
-As posições da pilha foram ajustadas em `cena_base.py`, que pertence à tarefa `01`, para garantir encostamento físico:
+As posições da pilha em `cena_base.py` consideram os limites reais das malhas: o cubo local vai de y = 0 a 1 e a esfera é centrada na origem:
 
-- tampo superior em aproximadamente y = 2,825;
-- cubo grande apoiado com centro y = 3,325;
-- cubo pequeno apoiado com centro y = 4,125;
-- esfera apoiada com centro y = 4,775.
+- tampo superior em y = 3,0;
+- cubo grande entre y = 3,0 e 4,0;
+- cubo pequeno entre y = 4,0 e 4,6;
+- esfera com centro y = 4,95 e raio 0,35, tocando o topo do cubo pequeno.
 
 ## Como testar
 

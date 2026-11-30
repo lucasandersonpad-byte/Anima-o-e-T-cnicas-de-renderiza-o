@@ -22,11 +22,11 @@ No multisampling (MSAA), a geometria é amostrada em várias posições por pixe
 - [`main_tarefa01.py`](/workspaces/Anima-o-e-T-cnicas-de-renderiza-o/src/scene_graph/main_tarefa01.py): inicializa a aplicação, mede FPS e processa teclas.
 - [`lit.wgsl`](/workspaces/Anima-o-e-T-cnicas-de-renderiza-o/src/shaders/cena_base/lit.wgsl): iluminação Phong por fragmento e duas luzes pontuais.
 
-A mesa usa um nó pai para todas as suas partes. As pernas são posicionadas nos quatro cantos; o tampo fica a 2,65 unidades de altura. Os objetos empilhados são posicionados pelas alturas finais das transformações:
+A mesa usa um nó pai para todas as suas partes. As pernas são posicionadas nos quatro cantos; o tampo ocupa y = 2,65 a 3,0. A malha de cubo fornecida vai de y = 0 a 1 (não é centrada na origem), enquanto a esfera é centrada na origem. Os objetos são posicionados considerando esses limites:
 
-- cubo grande: centro em y = 3,325, apoiado no tampo;
-- cubo pequeno: centro em y = 4,125, apoiado sobre o cubo grande;
-- esfera: centro em y = 4,775 e raio 0,35, apoiada sobre o cubo pequeno.
+- cubo grande: base y = 3,0 e topo y = 4,0, apoiado no tampo;
+- cubo pequeno: base y = 4,0 e topo y = 4,6, apoiado sobre o cubo grande;
+- esfera: centro em y = 4,95 e raio 0,35, base y = 4,6, apoiada sobre o cubo pequeno.
 
 ## Alterações no grafo de cena
 

@@ -174,17 +174,17 @@ class CenaBase:
       table.add_node(leg)
 
     large_cube = Node(
-      trf=transformed((1.0, 1.0, 1.0), (0.0, 3.325, 0.0)),
+      trf=transformed((1.0, 1.0, 1.0), (0.0, 3.0, 0.0)),
       apps=[self.large_cube_material],
       shps=[self.cube],
     )
     small_cube = Node(
-      trf=transformed((0.60, 0.60, 0.60), (0.0, 4.125, 0.0)),
+      trf=transformed((0.60, 0.60, 0.60), (0.0, 4.0, 0.0)),
       apps=[self.small_cube_material],
       shps=[self.cube],
     )
     sphere = Node(
-      trf=transformed((0.35, 0.35, 0.35), (0.0, 4.775, 0.0)),
+      trf=transformed((0.35, 0.35, 0.35), (0.0, 4.95, 0.0)),
       apps=[self.sphere_material],
       shps=[self.sphere],
     )
@@ -225,22 +225,21 @@ class CenaBase:
       )
       table.add_node(leg)
 
-    # The pile sits on the table; each object starts at the previous object's top.
-    # Table top top: 2.825; large cube center: 3.325.
+    # Cube geometry spans local y=0..1; the tabletop ends at y=3.
     large_cube = Node(
-      trf=transformed((1.0, 1.0, 1.0), (0.0, 3.325, 0.0)),
+      trf=transformed((1.0, 1.0, 1.0), (0.0, 3.0, 0.0)),
       apps=[self.large_cube_material],
       shps=[self.cube],
     )
-    # Large cube top: 3.825; small cube center: 4.125.
+    # The small cube starts at the large cube's top (y=4).
     small_cube = Node(
-      trf=transformed((0.60, 0.60, 0.60), (0.0, 4.125, 0.0)),
+      trf=transformed((0.60, 0.60, 0.60), (0.0, 4.0, 0.0)),
       apps=[self.small_cube_material],
       shps=[self.cube],
     )
-    # Small cube top: 4.425; sphere center: 4.775.
+    # Small cube top is y=4.6; sphere radius is 0.35.
     sphere = Node(
-      trf=transformed((0.35, 0.35, 0.35), (0.0, 4.775, 0.0)),
+      trf=transformed((0.35, 0.35, 0.35), (0.0, 4.95, 0.0)),
       apps=[self.sphere_material],
       shps=[self.sphere],
     )
