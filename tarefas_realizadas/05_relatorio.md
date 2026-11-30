@@ -7,6 +7,11 @@
 - Trabalho: Animação e Técnicas de Renderização
 - Projeto: cena base, MSAA, shadow mapping com PCF, reflexão planar com blur e reflexão de ambiente
 
+## Links do projeto
+
+- Vídeo de demonstração: [https://youtu.be/fxEcq9gYDpo](https://youtu.be/fxEcq9gYDpo)
+- Repositório GitHub: [https://github.com/lucasandersonpad-byte/Anima-o-e-T-cnicas-de-renderiza-o](https://github.com/lucasandersonpad-byte/Anima-o-e-T-cnicas-de-renderiza-o)
+
 ## 1. Introdução
 
 O projeto implementa uma cena tridimensional em WebGPU e Python, reutilizando o grafo de cena fornecido. A cena contém mesa, chão, pilhas de cubos e esfera, com iluminação fragmentada, multisampling e três técnicas de renderização adicionais.
@@ -64,9 +69,11 @@ O 5×5 tende a consumir mais operações de amostragem. O resultado visual depen
 
 ## 5. Reflexão planar com blur
 
-O refletor é o chão em y = 0,1. A câmera real é espelhada em torno desse plano e usada para renderizar mesa e objetos em uma textura de 512×384.
+O refletor é o chão em y = 0,1. A posição e a orientação da câmera da cena são espelhadas em relação a esse plano para renderizar a mesa e os objetos em uma textura de 512×384. Um plano de corte mantém na passada refletida apenas a geometria acima do chão.
 
-O shader do chão descarta geometria abaixo do plano, amostra a textura refletida e aplica um box blur 5×5. O raio varia de 0 a 4 e o fator de mistura varia de 0,00 a 0,80.
+O shader do chão amostra a textura refletida e combina essa cor com a iluminação do material do piso. O blur é um box blur 5×5: o raio varia de 0 a 4, sendo 0 a amostragem sem blur. O fator de mistura varia de 0,00 a 0,80, em incrementos de 0,05. Os parâmetros são atualizados durante a execução. Há pipelines do chão para MSAA 1× e 4×, correspondentes à configuração ativa no renderizador.
+
+A reflexão planar inicia desativada. Ao habilitá-la com `R`, o raio inicial do blur é 1 e o fator inicial é 0,40.
 
 Capturas sugeridas:
 
@@ -85,7 +92,9 @@ A esfera usa uma cubemap procedural com seis faces de 128×128. Para cada fragme
 2. calcula-se a normal em espaço de mundo;
 3. calcula-se `R = reflect(-V, N)`;
 4. a direção refletida amostra a cubemap;
-5. a cor ambiente é misturada com a cor iluminada.
+5. a cor ambiente é misturada com a cor iluminada pelo fator ambiental.
+
+O fator ambiental começa em 0,55 e pode variar de 0,00 a 0,90 em incrementos de 0,05. A tecla `E` habilita ou desabilita a contribuição da cubemap sem remover a iluminação da esfera.
 
 Capturas sugeridas:
 
@@ -104,11 +113,11 @@ O ambiente é estático e não contém os objetos da cena. A técnica não reali
 | `S` | Liga/desliga shadow mapping |
 | `1`, `2`, `3` | PCF 1×1, 3×3 e 5×5 |
 | `R` | Liga/desliga reflexão planar |
-| `[` / `]` | Ajusta raio do blur |
+| `[` / `]`, `B` / `V` | Diminui/aumenta o raio do blur planar |
 | `,` / `.` | Ajusta fator da reflexão planar |
 | `E` | Liga/desliga cubemap ambiental |
-| `-` / `+` | Ajusta fator da reflexão ambiental |
-| `L` / `N` | Liga/desliga luzes |
+| `-` / `+` ou `=` | Diminui/aumenta fator da reflexão ambiental |
+| `L` / `N` | Liga/desliga luz principal/secundária |
 | Setas / `PageUp` / `PageDown` | Movem a luz principal |
 | Mouse | Rotaciona a câmera pelo arcball |
 | `Q` | Fecha a aplicação |
@@ -142,13 +151,13 @@ Ambiente da medição a preencher:
 
 O projeto integra técnicas independentes sobre o mesmo grafo de cena sem alterar os arquivos fornecidos. MSAA melhora as bordas, shadow mapping adiciona oclusão da luz principal, reflexão planar cria reflexão coerente no chão e environment mapping dá acabamento refletivo à esfera.
 
-Limitações encontradas:
+Limitações da implementação:
 
 - não há ambiente gráfico no ambiente usado para validação, impedindo capturas e FPS automáticos;
 - a reflexão planar não reutiliza automaticamente as sombras da reflexão espelhada;
 - a cubemap ambiental é estática;
 - o ambiente não representa a mesa ou os objetos como reflexão precisa;
-- PCF e blur são kernels de CPU no shader da GPU por amostra por fragmento.
+- PCF e blur são filtros executados no shader da GPU por fragmento.
 
 Melhorias possíveis incluem gaussiano separável da reflexão, cubemap renderizada em tempo real, point-light cubemap para sombras completas e uma tabela automática de benchmark.
 
