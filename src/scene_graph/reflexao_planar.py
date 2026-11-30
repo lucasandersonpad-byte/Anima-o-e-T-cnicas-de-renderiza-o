@@ -97,10 +97,17 @@ class ReflexaoPlanar:
     self.floor_shader.add_material(cena.floor_material)
     self.floor_shader.add_texture_set(self.reflection_textures)
 
-    self.floor_pipeline = Pipeline(
+    self.floor_pipeline_msaa_off = Pipeline(
       self.floor_shader,
       target_format,
       primitive={"cull_mode": "back"},
+      multisample={"count": 1, "mask": 0xFFFFFFFF, "alpha_to_coverage_enabled": False},
+    )
+    self.floor_pipeline_msaa_on = Pipeline(
+      self.floor_shader,
+      target_format,
+      primitive={"cull_mode": "back"},
+      multisample={"count": 4, "mask": 0xFFFFFFFF, "alpha_to_coverage_enabled": False},
     )
 
     self.mirror_camera = Camera3D(7.5, 6.5, 8.5)
@@ -165,13 +172,12 @@ class ReflexaoPlanar:
     self.device.queue.submit([encoder.finish()])
 
   def apply_to_scene(self, scene: Scene, msaa_enabled: bool) -> Scene:
-    del msaa_enabled
     floor = scene.root.nodes[0]
     if not self.enabled:
       floor.pipeline = None
       floor.apps = [self.cena.floor_material]
       return scene
-    floor.pipeline = self.floor_pipeline
+    floor.pipeline = self.floor_pipeline_msaa_on if msaa_enabled else self.floor_pipeline_msaa_off
     floor.apps = [self.cena.floor_material, self.reflection_textures]
     return scene
 
@@ -189,8 +195,10 @@ class ReflexaoPlanar:
     self.floor_shader.set_value("light_position", position)
     self.floor_shader.set_value("reflection_factor", self.reflection_factor)
     self.floor_shader.set_value("blur_radius", self.blur_radius)
-    self.floor_shader.set_value("reflection_width", float(canvas_size[0]))
-    self.floor_shader.set_value("reflection_height", float(canvas_size[1]))
+    self.floor_shader.set_value("reflection_width", float(self.REFLECTION_WIDTH))
+    self.floor_shader.set_value("reflection_height", float(self.REFLECTION_HEIGHT))
+    self.floor_shader.set_value("viewport_width", float(canvas_size[0]))
+    self.floor_shader.set_value("viewport_height", float(canvas_size[1]))
 
 
 class _TextureView:

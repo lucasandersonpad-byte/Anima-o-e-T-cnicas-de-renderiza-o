@@ -24,6 +24,8 @@ struct Global {
   blur_radius: i32,
   reflection_width: f32,
   reflection_height: f32,
+  viewport_width: f32,
+  viewport_height: f32,
 };
 
 @group(2) @binding(0)
@@ -68,7 +70,7 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4<f32> {
   let floor_lit = material.base_color * (0.28 + 0.72 * diffuse) +
                   material.specular_color * specular;
 
-  let screen_uv = input.position.xy / vec2<f32>(global.reflection_width, global.reflection_height);
+  let screen_uv = input.position.xy / vec2<f32>(global.viewport_width, global.viewport_height);
   var reflected = textureSample(reflection_map, reflection_sampler, screen_uv).rgb;
 
   if (global.blur_radius > 0) {
