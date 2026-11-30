@@ -106,10 +106,10 @@ def on_key(event: Any) -> None:
   elif key == "r":
     enabled = planar_reflection.toggle()
     print("Reflexão planar ligada" if enabled else "Reflexão planar desligada")
-  elif key == "[":
+  elif key in ("[", "b"):
     planar_reflection.decrease_blur()
     print("Blur:", planar_reflection.blur_radius)
-  elif key == "]":
+  elif key in ("]", "v"):
     planar_reflection.increase_blur()
     print("Blur:", planar_reflection.blur_radius)
   elif key == ",":
@@ -124,7 +124,7 @@ def on_key(event: Any) -> None:
   elif key == "-":
     environment_reflection.decrease_factor()
     print("Fator ambiente:", environment_reflection.factor)
-  elif key == "+":
+  elif key in ("+", "=", "plus"):
     environment_reflection.increase_factor()
     print("Fator ambiente:", environment_reflection.factor)
   elif key == "arrowleft":
