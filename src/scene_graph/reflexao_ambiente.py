@@ -13,6 +13,39 @@ from shader import Shader
 from textureset import TextureSet
 
 
+def _generate_cube_faces(size: int) -> list[np.ndarray]:
+  if size <= 0:
+    raise ValueError(f"Cube map face size must be positive, got {size}")
+
+  y = np.linspace(0.0, 1.0, size, dtype=np.float32)[:, None, None]
+  sky_bottom = np.array([0.20, 0.48, 0.78], dtype=np.float32)
+  sky_top = np.array([0.88, 0.94, 1.00], dtype=np.float32)
+  base = sky_bottom[None, None, :] * (1.0 - y) + sky_top[None, None, :] * y
+  base = np.broadcast_to(base, (size, size, 3))
+
+  colors = (
+    (1.0, 0.66, 0.44),
+    (0.48, 0.72, 0.92),
+    (0.86, 0.94, 1.00),
+    (0.34, 0.43, 0.54),
+    (0.62, 0.82, 1.00),
+    (0.78, 0.56, 0.82),
+  )
+  faces = []
+  for face_index, tint in enumerate(colors):
+    face = base * 0.72 + np.array(tint, dtype=np.float32)[None, None, :] * 0.28
+    if face_index in (0, 1, 4, 5):
+      horizon = np.exp(-((y[:, 0, 0][:, None] - 0.58) / 0.12) ** 2)
+      face = face * (1.0 - horizon[:, :, None] * 0.18)
+      face = face + horizon[:, :, None] * np.array(
+        [1.0, 0.82, 0.58], dtype=np.float32
+      )[None, None, :] * 0.18
+    rgb = np.clip(face * 255.0, 0, 255).astype(np.uint8)
+    alpha = np.full((size, size, 1), 255, dtype=np.uint8)
+    faces.append(np.ascontiguousarray(np.concatenate((rgb, alpha), axis=2)))
+  return faces
+
+
 class ProceduralCubeMap:
   """Six procedural faces representing a blue sky and warm horizon."""
 
@@ -26,34 +59,7 @@ class ProceduralCubeMap:
       usage=wgpu.TextureUsage.TEXTURE_BINDING | wgpu.TextureUsage.COPY_DST,
     )
 
-    y = np.linspace(0.0, 1.0, size, dtype=np.float32)[:, None]
-    sky_bottom = np.array([0.20, 0.48, 0.78], dtype=np.float32)
-    sky_top = np.array([0.88, 0.94, 1.00], dtype=np.float32)
-    base = sky_bottom[None, None, :] * (1.0 - y[:, :, None]) + sky_top[None, None, :] * y[:, :, None]
-    faces = []
-    colors = [
-      (1.0, 0.66, 0.44),
-      (0.48, 0.72, 0.92),
-      (0.86, 0.94, 1.00),
-      (0.34, 0.43, 0.54),
-      (0.62, 0.82, 1.00),
-      (0.78, 0.56, 0.82),
-    ]
-    for face_index, tint in enumerate(colors):
-      face = np.repeat(base, size, axis=1).copy()
-      tint_array = np.array(tint, dtype=np.float32)
-      face = face * 0.72 + tint_array * 0.28
-      if face_index in (0, 1, 4, 5):
-        horizon = np.exp(-((y - 0.58) / 0.12) ** 2)
-        face = face * (1.0 - horizon[:, :, None] * 0.18) + horizon[:, :, None] * np.array([1.0, 0.82, 0.58], dtype=np.float32) * 0.18
-      face = np.clip(face * 255.0, 0, 255).astype(np.uint8)
-      face = np.repeat(face[:, :, None, :], 1, axis=2)
-      faces.append(np.ascontiguousarray(face[:, :size, :]))
-
-    for layer, face in enumerate(faces):
-      face_rgba = np.repeat(face[:, :, :3], 1, axis=1)
-      alpha = np.full((size, size, 1), 255, dtype=np.uint8)
-      rgba = np.concatenate((face_rgba, alpha), axis=2)
+    for layer, rgba in enumerate(_generate_cube_faces(size)):
       device.queue.write_texture(
         {"texture": self.texture, "origin": (0, 0, layer)},
         rgba.tobytes(),
