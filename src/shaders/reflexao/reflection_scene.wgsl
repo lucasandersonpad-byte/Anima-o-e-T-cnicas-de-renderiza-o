@@ -3,7 +3,7 @@ struct Matrix {
 };
 
 @group(0) @binding(0)
-var<storage, read> matrices: array<Matrix>;
+var<storage, read> matrix: array<Matrix>;
 
 struct Global {
   projection: mat4x4<f32>,
@@ -24,7 +24,7 @@ fn vs_main(
   @location(1) normal: vec3<f32>,
   @builtin(instance_index) instance_index: u32,
 ) -> VertexOutput {
-  let world_position = matrices[instance_index].vertex * vec4<f32>(coord, 1.0);
+  let world_position = matrix[instance_index].vertex * vec4<f32>(coord, 1.0);
   var output: VertexOutput;
   output.world_position = world_position.xyz;
   output.position = global.projection * world_position;

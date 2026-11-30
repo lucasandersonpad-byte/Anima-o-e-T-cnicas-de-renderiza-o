@@ -4,7 +4,7 @@ struct Matrix {
 };
 
 @group(0) @binding(0)
-var<storage, read> matrices: array<Matrix>;
+var<storage, read> matrix: array<Matrix>;
 
 struct Material {
   base_color: vec3<f32>,
@@ -47,11 +47,11 @@ fn vs_main(
   @location(1) normal: vec3<f32>,
   @builtin(instance_index) instance_index: u32,
 ) -> VertexOutput {
-  let matrix = matrices[instance_index];
-  let world_position = matrix.vertex * vec4<f32>(coord, 1.0);
+  let transforms = matrix[instance_index];
+  let world_position = transforms.vertex * vec4<f32>(coord, 1.0);
   var output: VertexOutput;
   output.world_position = world_position.xyz;
-  output.world_normal = normalize((matrix.normal * vec4<f32>(normal, 0.0)).xyz);
+  output.world_normal = normalize((transforms.normal * vec4<f32>(normal, 0.0)).xyz);
   output.position = global.projection * world_position;
   return output;
 }
