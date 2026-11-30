@@ -20,6 +20,9 @@ struct Global {
   projection: mat4x4<f32>,
   camera_position: vec4<f32>,
   light_position: vec4<f32>,
+  light1_enabled: i32,
+  light2_enabled: i32,
+  light2_position: vec4<f32>,
   reflection_factor: f32,
   blur_radius: i32,
   reflection_width: f32,
@@ -64,11 +67,24 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4<f32> {
   let to_light = global.light_position.xyz - input.world_position;
   let light_direction = normalize(to_light);
   let view_direction = normalize(global.camera_position.xyz - input.world_position);
-  let diffuse = max(dot(normal, light_direction), 0.0);
-  let half_vector = normalize(light_direction + view_direction);
-  let specular = pow(max(dot(normal, half_vector), 0.0), material.shininess);
-  let floor_lit = material.base_color * (0.28 + 0.72 * diffuse) +
-                  material.specular_color * specular;
+  var floor_lit = material.base_color * 0.28;
+  if (global.light1_enabled != 0) {
+    let diffuse = max(dot(normal, light_direction), 0.0);
+    let half_vector = normalize(light_direction + view_direction);
+    let specular = pow(max(dot(normal, half_vector), 0.0), material.shininess);
+    floor_lit = floor_lit + material.base_color * (0.72 * diffuse) +
+                material.specular_color * specular;
+  }
+  if (global.light2_enabled != 0) {
+    let secondary_direction = normalize(global.light2_position.xyz - input.world_position);
+    let secondary_diffuse = max(dot(normal, secondary_direction), 0.0);
+    let secondary_half = normalize(secondary_direction + view_direction);
+    let secondary_specular = pow(max(dot(normal, secondary_half), 0.0), material.shininess);
+    floor_lit = floor_lit + 0.35 * (
+      material.base_color * secondary_diffuse +
+      material.specular_color * secondary_specular
+    );
+  }
 
   let screen_uv = input.position.xy / vec2<f32>(global.viewport_width, global.viewport_height);
   var reflected = textureSample(reflection_map, reflection_sampler, screen_uv).rgb;

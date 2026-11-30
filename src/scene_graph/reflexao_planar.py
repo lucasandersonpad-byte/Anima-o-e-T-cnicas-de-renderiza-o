@@ -71,6 +71,13 @@ class ReflexaoPlanar:
       {"array_stride": 3 * 4, "step_mode": "vertex",
        "attributes": [{"format": "float32x3", "offset": 0, "var_name": "normal"}]},
     ])
+    for material in (
+      cena.wood_material,
+      cena.large_cube_material,
+      cena.small_cube_material,
+      cena.sphere_material,
+    ):
+      self.reflection_shader.add_material(material)
     self.reflection_pipeline = Pipeline(
       self.reflection_shader,
       target_format,
@@ -146,6 +153,10 @@ class ReflexaoPlanar:
     if not self.enabled:
       return
     self._update_mirror_camera()
+    self.reflection_shader.set_value(
+      "light_position",
+      self.cena.lights.position1,
+    )
 
     encoder = self.device.create_command_encoder()
     render_pass = encoder.begin_render_pass(
@@ -193,6 +204,15 @@ class ReflexaoPlanar:
     )
     position = self.cena.lights.position1
     self.floor_shader.set_value("light_position", position)
+    self.floor_shader.set_value(
+      "light1_enabled",
+      1 if self.cena.lights.enabled1 else 0,
+    )
+    self.floor_shader.set_value(
+      "light2_enabled",
+      1 if self.cena.lights.enabled2 else 0,
+    )
+    self.floor_shader.set_value("light2_position", self.cena.lights.position2)
     self.floor_shader.set_value("reflection_factor", self.reflection_factor)
     self.floor_shader.set_value("blur_radius", self.blur_radius)
     self.floor_shader.set_value("reflection_width", float(self.REFLECTION_WIDTH))
